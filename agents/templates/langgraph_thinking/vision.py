@@ -1,5 +1,6 @@
 """
-Helpers for working with game frames.
+Draws a game frame as a labelled PNG: a numbered grid, with boxes around the LockSmith game's parts
+(health, lives, key, player, door, rotator).
 """
 
 import base64
@@ -61,7 +62,9 @@ def render_frame(
     array_3d: list[list[list[int]]], description: str, with_highlights: bool = True
 ) -> str:
     """
-    Renders a game frame to a PNG image.
+    Renders the first grid of a frame and returns the PNG as base64.
+
+    Also writes that grid to `frame.json` in the working directory, overwriting the last one.
     """
 
     # Default color (white) if number not in palette

@@ -1,5 +1,8 @@
 """
-This file contains various nodes you can add to a LangGraph workflow for solving the game.
+The steps of the LangGraph workflow. Each takes the agent state and returns the updated state.
+
+`agent.py` uses `init`, `check_key`, `analyze_frame_delta` and `act`. `act_randomly` is a drop-in for `act`
+that calls no model, for trying out the wiring.
 """
 
 import random
@@ -125,8 +128,7 @@ def act_randomly(state: AgentState) -> AgentState:
     latest_frame = state["latest_frame"]
 
     if latest_frame.state in [GameState.NOT_PLAYED, GameState.GAME_OVER]:
-        # if game is not started (at init or after GAME_OVER) we need to reset
-        # add a small delay before resetting after GAME_OVER to avoid timeout
+        # RESET is the only legal move before the game starts and after GAME_OVER
         action = GameAction.RESET
         action.reasoning = "Game not started or over - need to reset"
     else:
@@ -257,8 +259,7 @@ def init(state: AgentState) -> AgentState:
 
     latest_frame = state["latest_frame"]
     if latest_frame.state in (GameState.NOT_PLAYED, GameState.GAME_OVER):
-        # if game is not started (at init or after GAME_OVER) we need to reset
-        # add a small delay before resetting after GAME_OVER to avoid timeout
+        # RESET is the only legal move before the game starts and after GAME_OVER
         action = GameAction.RESET
         action.reasoning = "Game not started or over - need to reset"
         return {**state, "action": action}

@@ -1,3 +1,5 @@
+"""Unit tests for the game actions, the frame and scorecard types, and the two random agents."""
+
 import pytest
 
 from agents.structs import (

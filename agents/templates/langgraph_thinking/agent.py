@@ -1,3 +1,9 @@
+"""`LangGraphThinking`: wires the workflow that picks each move, and keeps its state between moves.
+
+The order is init, check_key, analyze_frame_delta, act. `init` ends the turn early when the game needs a
+RESET. The journal is a SQLite store, `memory.db` in the working directory, so it outlives the run.
+"""
+
 import sqlite3
 from typing import Any, cast
 

@@ -1,3 +1,8 @@
+"""The tools the model may call: `act`, `think`, `observe` and `delete_observation`.
+
+The docstrings are part of the prompt: LangChain sends them to the model as the tool descriptions.
+"""
+
 import logging
 import uuid
 from typing import Literal, TypedDict, cast

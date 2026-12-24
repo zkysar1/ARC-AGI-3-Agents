@@ -1,3 +1,8 @@
+"""`LangGraphRandom`: the `Random` agent again, as a one-node LangGraph workflow.
+
+A starting point for a LangGraph agent, with nothing in it but the wiring.
+"""
+
 import random
 import time
 from typing import Any, TypedDict
@@ -46,8 +51,7 @@ class LangGraphRandom(Agent):
             latest_frame = state["latest_frame"]
 
             if latest_frame.state in [GameState.NOT_PLAYED, GameState.GAME_OVER]:
-                # if game is not started (at init or after GAME_OVER) we need to reset
-                # add a small delay before resetting after GAME_OVER to avoid timeout
+                # RESET is the only legal move before the game starts and after GAME_OVER
                 action = GameAction.RESET
                 action.reasoning = "Game not started or over - need to reset"
             else:

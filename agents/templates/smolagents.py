@@ -1,3 +1,10 @@
+"""Agents on Hugging Face's smolagents library: `SmolCodingAgent` and `SmolVisionAgent`.
+
+Both turn every game action into a smolagents tool and let the library run the loop, so they replace
+`Agent.main` and never use `choose_action`. The coding agent writes Python that calls the tools and reads
+frames as text; the vision agent calls one tool at a time and gets each frame back as an image.
+"""
+
 import logging
 import textwrap
 import time
@@ -118,7 +125,7 @@ class SmolCodingAgent(LLM, Agent):
             A smolagents Tool that can execute the specified game action
         """
 
-        # This should be dynamic for each game, hardcoded for for the template
+        # The tool descriptions come from LLM.build_functions and are the same for every game
         llm_functions = self.build_functions()
         action_info = next(
             (f for f in llm_functions if f["name"] == game_action.name), None
@@ -337,7 +344,7 @@ class SmolVisionAgent(LLM, Agent):
             A smolagents Tool that can execute the specified game action
         """
 
-        # This should be dynamic for each game, hardcoded for for the template
+        # The tool descriptions come from LLM.build_functions and are the same for every game
         llm_functions = self.build_functions()
         action_info = next(
             (f for f in llm_functions if f["name"] == game_action.name), None

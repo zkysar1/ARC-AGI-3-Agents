@@ -1,3 +1,5 @@
+"""`Swarm`: plays many games at once, one agent and one thread per game, under a single scorecard."""
+
 from __future__ import annotations
 
 import json

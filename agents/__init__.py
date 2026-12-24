@@ -1,3 +1,8 @@
+"""The agents package, and `AVAILABLE_AGENTS`: every name that `main.py --agent` accepts.
+
+A name maps to an agent class. The recordings already on disk are listed too, each mapped to `Playback`.
+"""
+
 from typing import Type, cast
 
 from dotenv import load_dotenv
@@ -17,6 +22,8 @@ from .templates.smolagents import SmolCodingAgent, SmolVisionAgent
 
 load_dotenv()
 
+# `__subclasses__()` lists direct subclasses only. That is why each LLM variant names `Agent` as a second
+# base class: without it the variant would not be found here.
 AVAILABLE_AGENTS: dict[str, Type[Agent]] = {
     cls.__name__.lower(): cast(Type[Agent], cls)
     for cls in Agent.__subclasses__()
@@ -27,7 +34,7 @@ AVAILABLE_AGENTS: dict[str, Type[Agent]] = {
 for rec in Recorder.list():
     AVAILABLE_AGENTS[rec] = Playback
 
-# update the agent dictionary to include subclasses of LLM class
+# ReasoningAgent extends ReasoningLLM alone, so the lookup above misses it
 AVAILABLE_AGENTS["reasoningagent"] = ReasoningAgent
 
 __all__ = [

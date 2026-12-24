@@ -1,3 +1,5 @@
+"""`Random`: picks every move at random. The smallest complete agent, and the baseline to beat."""
+
 import random
 import time
 from typing import Any
@@ -36,8 +38,7 @@ class Random(Agent):
     ) -> GameAction:
         """Choose which action the Agent should take, fill in any arguments, and return it."""
         if latest_frame.state in [GameState.NOT_PLAYED, GameState.GAME_OVER]:
-            # if game is not started (at init or after GAME_OVER) we need to reset
-            # add a small delay before resetting after GAME_OVER to avoid timeout
+            # RESET is the only legal move before the game starts and after GAME_OVER
             action = GameAction.RESET
         else:
             # else choose a random action that isnt reset

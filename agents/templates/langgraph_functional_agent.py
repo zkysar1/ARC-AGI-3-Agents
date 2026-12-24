@@ -1,4 +1,8 @@
-"""Uses LangGraph's functional API to build an agent."""
+"""`LangGraphFunc` and `LangGraphTextOnly`: one LLM call per turn, on LangGraph's functional API.
+
+`build_agent` holds the logic to change. The first agent sends the model each frame as an image, the
+second as text. Runs are traced to LangSmith.
+"""
 
 import base64
 import io
@@ -102,8 +106,8 @@ def build_agent(
     def agent(
         state: State, *, previous: list[dict[str, Any]] | None = None
     ) -> entrypoint.final[ChatCompletionMessage, State]:
-        # TODO: handle the frame bursts; explore + learn
-        # kinda funny bcs this is really just an llm call rn :)
+        # A single LLM call. To build on this: use `state["frames"]`, which is passed in but not read yet,
+        # to handle a burst of frames, to explore and to learn.
         sys_messages, *convo = prompt(state["latest_frame"], previous or [])
         response = llm(
             model=model,
@@ -120,11 +124,11 @@ def build_agent(
     return agent
 
 
-# Required API
+# The Agent interface
 
 
 class LangGraphFunc(LLM, Agent):
-    """An agent that always selects actions at random."""
+    """An agent whose LangGraph workflow asks an LLM for each move, showing it the frame as an image."""
 
     MAX_ACTIONS = 80
     MODEL: str = "o4-mini"
@@ -174,6 +178,8 @@ class LangGraphFunc(LLM, Agent):
 
 
 class LangGraphTextOnly(LangGraphFunc, Agent):
+    """LangGraphFunc with the frame written out as text instead of drawn."""
+
     USE_IMAGE = False
 
 

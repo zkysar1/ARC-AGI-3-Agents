@@ -1,3 +1,5 @@
+"""The types that the workflow's steps share: the agent's state, the key check and a journal entry."""
+
 from enum import Enum
 from typing import Annotated, Optional, TypedDict
 

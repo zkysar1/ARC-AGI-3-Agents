@@ -1,3 +1,8 @@
+"""Shared fixtures: a recordings folder under `tests/`, a sample frame, and stand-in API keys.
+
+`clean_test_recordings` runs for every session and empties `tests/recordings` first.
+"""
+
 import os
 import shutil
 
