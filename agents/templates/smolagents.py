@@ -1,3 +1,10 @@
+"""Agents on Hugging Face's smolagents library: `SmolCodingAgent` and `SmolVisionAgent`.
+
+Both turn every game action into a smolagents tool and let the library run the loop, so they replace
+`Agent.main` and never use `choose_action`. The coding agent writes Python that calls the tools and reads
+frames as text; the vision agent calls one tool at a time and gets each frame back as an image.
+"""
+
 import logging
 import textwrap
 import time
@@ -94,7 +101,7 @@ class SmolCodingAgent(LLM, Agent):
         if frame := self.take_action(action):
             self.append_frame(frame)
             logger.info(
-                f"{self.game_id} - {action.name}: count {self.action_counter}, score {frame.score}, avg fps {self.fps})"
+                f"{self.game_id} - {action.name}: count {self.action_counter}, levels completed {frame.levels_completed}, avg fps {self.fps})"
             )
 
             # Check if the game is won
@@ -118,7 +125,7 @@ class SmolCodingAgent(LLM, Agent):
             A smolagents Tool that can execute the specified game action
         """
 
-        # This should be dynamic for each game, hardcoded for for the template
+        # The tool descriptions come from LLM.build_functions and are the same for every game
         llm_functions = self.build_functions()
         action_info = next(
             (f for f in llm_functions if f["name"] == game_action.name), None
@@ -213,7 +220,7 @@ First explore the game by taking actions and then determine the best strategy to
 Use the available tools to take actions in the game. The game is already reset, so you can start taking other actions.
         """.format(
                 state=latest_frame.state.name,
-                score=latest_frame.score,
+                score=latest_frame.levels_completed,
                 frame=self.pretty_print_3d(latest_frame.frame),
             )
         )
@@ -234,7 +241,7 @@ Use the available tools to take actions in the game. The game is already reset, 
 {frame}
         """.format(
                 state=latest_frame.state.name,
-                score=latest_frame.score,
+                score=latest_frame.levels_completed,
                 action_count=len(self.frames),
                 frame=self.pretty_print_3d(latest_frame.frame),
             )
@@ -311,7 +318,7 @@ class SmolVisionAgent(LLM, Agent):
         if frame := self.take_action(action):
             self.append_frame(frame)
             logger.info(
-                f"{self.game_id} - {action.name}: count {self.action_counter}, score {frame.score}, avg fps {self.fps})"
+                f"{self.game_id} - {action.name}: count {self.action_counter}, levels completed {frame.levels_completed}, avg fps {self.fps})"
             )
 
             image = self.grid_to_image(frame.frame)
@@ -337,7 +344,7 @@ class SmolVisionAgent(LLM, Agent):
             A smolagents Tool that can execute the specified game action
         """
 
-        # This should be dynamic for each game, hardcoded for for the template
+        # The tool descriptions come from LLM.build_functions and are the same for every game
         llm_functions = self.build_functions()
         action_info = next(
             (f for f in llm_functions if f["name"] == game_action.name), None
@@ -471,6 +478,6 @@ You can see the game state in the image. Analyze the image and the game state, t
 Call exactly one action.
         """.format(
                 state=latest_frame.state.name,
-                score=latest_frame.score,
+                score=latest_frame.levels_completed,
             )
         )

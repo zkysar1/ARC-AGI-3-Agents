@@ -1,4 +1,16 @@
-# pixel_art.py
+"""`MultiModalLLM`: plays from pictures of the frames, and keeps its own notes between turns.
+
+Each turn makes up to three calls to the model:
+
+1. Compare the frames before and after the last move with what it expected, and rewrite the notes
+   (`_memory_prompt`). The first turn has no last move, so it skips this.
+2. Say in plain words what a human would do next, and what that should change.
+3. Turn that sentence into one game action, with x and y for a click.
+
+The helpers above the class draw a grid as an image, draw the difference between two images, and pull a
+JSON object out of a reply.
+"""
+
 from __future__ import annotations
 
 import base64
@@ -54,7 +66,7 @@ def _validate_grid(grid: Sequence[Sequence[int]]) -> None:
 
 def grid_to_image(grid: Sequence[Sequence[int]]) -> Image.Image:
     """
-    Convert a 64×64 int grid to a 256×256 RGBA Pillow Image.
+    Convert a 64×64 int grid to a 128×128 RGBA Pillow Image.
     """
     _validate_grid(grid)
 
@@ -95,12 +107,10 @@ def image_diff(
     highlight_rgb: Tuple[int, int, int] = (255, 0, 0),  # red
 ) -> Image.Image:
     """
-    Compare img_a vs img_b (any common format), write a visual diff.
+    Return a picture of where two images of the same size differ.
 
-    • If the images are identical ➜ diff.png is pure black and the
-      function returns True.
-    • If they differ ➜ only the changed pixels are tinted highlight_rgb
-      on a black background and the function returns False.
+    Changed pixels are painted highlight_rgb on a black background, so two identical
+    images give a black picture. Raises ValueError if the sizes differ.
     """
     a = np.asarray(img_a.convert("RGB"))
     b = np.asarray(img_b.convert("RGB"))
@@ -115,7 +125,7 @@ def image_diff(
 
     # Fast equality check
     if not diff_mask.any():
-        # identical – just save a black image
+        # identical: nothing to paint
         return Image.new("RGB", (a.shape[1], a.shape[0]), (0, 0, 0))
 
     # Start with black canvas, paint the differing pixels
@@ -176,7 +186,7 @@ def get_human_inputs_from(available_actions: list[GameAction]) -> str:
 
 
 class MultiModalLLM(Agent):
-    """An agent that always selects actions at random."""
+    """An agent that shows each frame to a multimodal LLM and lets it rewrite its own notes every turn."""
 
     # MAX_ACTIONS = 100
     # MODEL: str = "google/gemini-3-pro-preview"
@@ -315,8 +325,6 @@ class MultiModalLLM(Agent):
 
         # 1 - If the state is NOT_PLAYED or GAME_OVER no choices to be made, must RESET
         if latest_frame.state in [GameState.NOT_PLAYED, GameState.GAME_OVER]:
-            # if game is not started (at init or after GAME_OVER) we need to reset
-            # add a small delay before resetting after GAME_OVER to avoid timeout
             return GameAction.RESET
 
         client = OpenAIClient(api_key=os.environ.get("OPENAI_SECRET_KEY", ""))
@@ -338,16 +346,15 @@ class MultiModalLLM(Agent):
                 get_human_inputs_from(latest_frame.available_actions),
             )
 
-        # 2 - If we had en expected outcome, present to the LLM in the following format
+        # 2 - If the last move had an expected outcome, present it to the LLM in this order
         #   a. System
         #   b. Previous Frame Images
         #   c. Previous Prompt
         #   d. Previous Response
         #   e. New Frame Images
-        #   f. Instruct to Analize Results, including if they lined up with expecations.
+        #   f. Instruct to analyse the results, including whether they matched the expectations
         #
-        #  This result updates prompts going forward (Allowing the LLM to "program" itself
-        #   store memory)
+        #  The reply updates the prompts from here on, so the LLM can keep notes and "program" itself
         analysis = "no previous action"
         if self._previous_action:
             level_complete = (
@@ -366,11 +373,10 @@ class MultiModalLLM(Agent):
                 image_diff(self._previous_images[-1], image_blocks[-1]),
             ]
 
-            # 2. Build a **flat** list of message parts
-            msg_parts = [
-                make_image_block(image_to_base64(img))  # just append the dict
-                for img in all_imgs
-            ] + [{"type": "text", "text": analysze_prompt}]
+            # The API takes one flat list of parts: the images first, then the text
+            msg_parts = [make_image_block(image_to_base64(img)) for img in all_imgs] + [
+                {"type": "text", "text": analysze_prompt}
+            ]
             self.messages = (
                 [
                     {"role": "system", "content": self.SYSTEM_PROMOT},
@@ -416,11 +422,11 @@ class MultiModalLLM(Agent):
             )
             analysis_message = response.choices[0].message.content
             logger.info(f"Assistant - Analysis: {analysis_message}")
-            before, _, after = analysis_message.partition("---")  # fastest single-split
+            before, _, after = analysis_message.partition("---")
             analysis = before.strip()
             self._memory_prompt = after.strip()
 
-        # 3 - Ask the LLM for the next action that we should take, preset the LLM the following
+        # 3 - Ask the LLM for the next action, giving it in this order
         #   a. System
         #   b. New Frame Images
         #   c. Default or Updated memory prompt from Step 2

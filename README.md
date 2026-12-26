@@ -2,7 +2,7 @@
 
 ## Quickstart
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if not aready installed.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if not already installed.
 
 1. Clone the ARC-AGI-3-Agents repo and enter the directory.
 
@@ -33,7 +33,7 @@ For more information, see the [documentation](https://three.arcprize.org/docs#qu
 
 ## Changelog
 ## [0.9.3] - 2026-01-29
-**Note: This will be a breaking change is you use the fields outline below**
+**Note: This is a breaking change if you use the fields outlined below**
 
 ### Added
 - `FrameData` had two field names changes. 

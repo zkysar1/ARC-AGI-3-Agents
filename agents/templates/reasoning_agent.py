@@ -1,3 +1,9 @@
+"""`ReasoningAgent`: forms a hypothesis about the game's rules and tests it one move at a time.
+
+It shows the model the previous and the current screen, drawn with zone coordinates, beside the raw grid.
+Each reply must fit `ReasoningActionResponse`: the move, the reason, the hypothesis and the findings so far.
+"""
+
 import base64
 import io
 import json

@@ -1,3 +1,5 @@
+"""Unit tests for `Swarm`: set-up, opening and closing the scorecard, running the agents, and cleanup."""
+
 from unittest.mock import Mock, patch
 
 import pytest

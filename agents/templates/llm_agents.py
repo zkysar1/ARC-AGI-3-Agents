@@ -1,3 +1,14 @@
+"""LLM agents on the OpenAI chat API: `LLM`, and the variants that change its model or its prompt.
+
+- `LLM` looks at each frame, writes an observation, then calls one game action as a function.
+- `FastLLM` skips the observation.
+- `ReasoningLLM` uses a reasoning model and records its token counts with each action.
+- `GuidedLLM` is told the rules of the LockSmith game in its prompt.
+- `MyCustomLLM` is a template to copy. It is not in `AVAILABLE_AGENTS`.
+
+The chat history lives in `messages` and keeps the newest MESSAGE_LIMIT entries.
+"""
+
 import json
 import logging
 import os

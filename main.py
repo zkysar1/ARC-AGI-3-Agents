@@ -1,4 +1,14 @@
 # ruff: noqa: E402
+"""Command-line entry point: play ARC-AGI-3 games with one agent.
+
+`uv run main.py --agent=<name> --game=<id prefix>[,<id prefix>...]` asks the API for the games this key
+may play, keeps the ones that match, and hands them to a `Swarm`, which runs one agent per game. With no
+`--game` it plays them all. `--agent` also takes the name of a recording, which is then played back.
+
+Settings come from `.env.example`, and `.env` overrides them. Both load before the other imports, because
+`agents` reads the environment as it is imported. Ctrl+C closes the scorecard before the process exits.
+"""
+
 from dotenv import load_dotenv
 
 load_dotenv(dotenv_path=".env.example")

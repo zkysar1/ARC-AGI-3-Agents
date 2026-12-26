@@ -1,3 +1,10 @@
+"""`Recorder`: writes and reads one game's recording, a JSONL file with one timestamped event per line.
+
+A file is named `<prefix>.<guid>.recording.jsonl` and sits in RECORDINGS_DIR. The prefix is the agent's
+name, for example `ls20.random.80`, so the game id is its first part. With RECORDINGS_DIR unset, files go
+to the working directory and `Recorder.list` finds none of them.
+"""
+
 import json
 import os
 import uuid
@@ -13,6 +20,8 @@ def get_recordings_dir() -> str:
 
 
 class Recorder:
+    """One recording file. `filename` opens an existing one; otherwise the name is built from `prefix`."""
+
     def __init__(
         self, prefix: str, filename: Optional[str] = None, guid: Optional[str] = None
     ) -> None:
@@ -33,8 +42,8 @@ class Recorder:
 
     def record(self, data: dict[str, Any]) -> None:
         """
-        Records an event to the file.
-        `data` should be a dictionary (JSON-serializable) or a JSON string.
+        Appends one event, stamped with the current UTC time.
+        `data` must be JSON-serializable.
         """
         event: dict[str, Any] = {}
         event["timestamp"] = datetime.now(timezone.utc).isoformat()

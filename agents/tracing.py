@@ -1,4 +1,8 @@
-"""AgentOps integration module for tracing agent execution."""
+"""Optional AgentOps tracing: one trace per agent run.
+
+Without the `agentops` extra installed, or without an API key, everything here does nothing, so callers
+never need to check. `trace_agent_session` is the decorator on `Agent.main`.
+"""
 
 import functools
 import logging

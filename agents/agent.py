@@ -1,3 +1,10 @@
+"""The `Agent` base class: the loop that plays one ARC-AGI-3 game, and `Playback`, which replays a recording.
+
+An agent supplies two methods. `choose_action` picks the next move from the frames seen so far, and
+`is_done` says when to stop. `Agent.main` calls them in turn until the game is done or MAX_ACTIONS is
+reached, sends each action to the environment, and records each frame that comes back.
+"""
+
 import json
 import logging
 import os
@@ -271,7 +278,7 @@ class Playback(Agent):
         return action
 
     def append_frame(self, frame: FrameData) -> None:
-        # overwrite append_frame to not double record
+        # Agent.append_frame without the recording step, so a replay is not recorded a second time
         self.frames.append(frame)
         if frame.guid:
             self.guid = frame.guid

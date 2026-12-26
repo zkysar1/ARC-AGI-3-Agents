@@ -1,3 +1,5 @@
+"""Unit tests for `Recorder`: file names, writing and reading events, and writing from several threads."""
+
 import json
 import os
 import threading

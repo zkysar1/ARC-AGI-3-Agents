@@ -1,3 +1,5 @@
+"""Turns an `LLM` enum value into a LangChain chat model. Add a model here and in `schema.LLM`."""
+
 from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
